@@ -26,6 +26,20 @@ Installing this is very simple, all you need to do is this:
 make install
 ```
 
+## Upgrading
+
+1. Install the new version the same way you installed the old one: `make install` from the new source, or the `.deb` for your PostgreSQL version from the [releases page](https://github.com/andrielfn/pg-ulid/releases).
+2. Restart PostgreSQL. Each connection loads the extension once and keeps running the old code until it closes, so at the very least every session, including connection pools, has to reconnect.
+3. Run this in each database that uses the extension:
+
+   ```sql
+   ALTER EXTENSION ulid UPDATE;
+   ```
+
+   It applies the release's SQL changes, if it has any, and otherwise does nothing.
+
+   If it fails with `function timestamptz_to_ulid(timestamp with time zone) does not exist`, the extension was created with v0.0.3 or earlier and can't be updated this way. The failed command changes nothing, and the new code from steps 1 and 2 is already running.
+
 ## Usage
 
 Start by creating the extension:
