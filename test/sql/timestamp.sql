@@ -39,3 +39,9 @@ SELECT ('10889-08-02 05:31:50.656'::timestamp)::ulid;
 SELECT ('infinity'::timestamp)::ulid;
 SELECT ('-infinity'::timestamp)::ulid;
 SELECT timestamptz_to_ulid('1969-12-31 23:59:59+00'::timestamptz);
+
+-- Sub-millisecond digits round down, also before 2000-01-01, where Postgres
+-- timestamps are negative: .1234 encodes .123, not .124, and half a
+-- millisecond before the Unix epoch is out of range, not 1970.
+SELECT ('1999-06-15 12:00:00.1234'::timestamp)::ulid::timestamp AS pre_2000_rounds_down;
+SELECT ('1969-12-31 23:59:59.9995'::timestamp)::ulid;

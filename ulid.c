@@ -304,7 +304,13 @@ Datum timestamp_to_ulid(PG_FUNCTION_ARGS) {
     // Convert the timestamp to milliseconds since the Unix epoch. A ULID holds
     // only 48 unsigned bits of it, so anything before 1970-01-01 or after
     // 10889-08-02 05:31:50.655 UTC would wrap around to a wrong time.
-    ms = ts / 1000 + (int64)EpochMillis;
+    // Round down: Postgres counts from 2000-01-01, so earlier timestamps are
+    // negative and C's division alone would round them up by a millisecond.
+    ms = ts / 1000;
+    if (ts % 1000 < 0) {
+      ms--;
+    }
+    ms += (int64)EpochMillis;
     if (ms < 0 || ms > ULID_MAX_TIMESTAMP_MS) {
       ereport(ERROR, (errcode(ERRCODE_DATETIME_VALUE_OUT_OF_RANGE),
                       errmsg("timestamp out of range for ULID")));
