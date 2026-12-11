@@ -40,6 +40,8 @@ make install
 
    If it fails with `function timestamptz_to_ulid(timestamp with time zone) does not exist`, the extension was created with v0.0.3 or earlier and can't be updated this way. The failed command changes nothing, and the new code from steps 1 and 2 is already running.
 
+[CHANGELOG.md](CHANGELOG.md) lists what each release changes, including whether it has SQL changes.
+
 ## Usage
 
 Start by creating the extension:
