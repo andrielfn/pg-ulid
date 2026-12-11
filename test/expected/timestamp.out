@@ -87,3 +87,14 @@ SELECT ('-infinity'::timestamp)::ulid;
 ERROR:  timestamp out of range for ULID
 SELECT timestamptz_to_ulid('1969-12-31 23:59:59+00'::timestamptz);
 ERROR:  timestamp out of range for ULID
+-- Sub-millisecond digits round down, also before 2000-01-01, where Postgres
+-- timestamps are negative: .1234 encodes .123, not .124, and half a
+-- millisecond before the Unix epoch is out of range, not 1970.
+SELECT ('1999-06-15 12:00:00.1234'::timestamp)::ulid::timestamp AS pre_2000_rounds_down;
+     pre_2000_rounds_down     
+------------------------------
+ Tue Jun 15 12:00:00.123 1999
+(1 row)
+
+SELECT ('1969-12-31 23:59:59.9995'::timestamp)::ulid;
+ERROR:  timestamp out of range for ULID
